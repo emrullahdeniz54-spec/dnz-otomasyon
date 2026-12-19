@@ -1,0 +1,43 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNZ Baskı Durumu</title>
+<style>
+body{margin:0;background:#16181c;color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif;text-align:center}
+.k{max-width:460px;margin:0 auto;padding:22px 16px}
+h1{font-size:15px;color:#9aa0a6;font-weight:600;margin:0 0 14px;letter-spacing:.5px}
+#d{font-size:30px;font-weight:700;margin:6px 0 14px}
+.bar{height:16px;background:#2a2c31;border-radius:8px;overflow:hidden;margin:6px 0 4px}
+#b{height:100%;width:0;background:#3cb371;transition:width .6s}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.c{background:#22252b;border-radius:12px;padding:12px 6px}
+.c span{display:block;font-size:12px;color:#9aa0a6}.c b{font-size:22px}
+#t{margin-top:18px;font-size:12px;color:#9aa0a6}.eski{color:#e06060!important}
+</style></head><body><div class="k"><h1>DNZ TEKSTİL BASKI</h1>
+<div id="d">Yükleniyor…</div>
+<div class="bar"><div id="b"></div></div><div id="y">&nbsp;</div>
+<div class="g">
+<div class="c"><span>Kalan metre</span><b id="km">—</b></div>
+<div class="c"><span>Kalan süre</span><b id="ks">—</b></div>
+<div class="c"><span>Rulodaki film</span><b id="r">—</b></div>
+<div class="c"><span>Bugün basılan</span><b id="bg">—</b></div>
+</div><div id="t"></div></div>
+<script>
+var REPO="emrullahdeniz54-spec/dnz-otomasyon",DAL="durum";
+function f(x){return x==null?"—":String(x).replace(".",",")}
+function yukle(){
+ fetch("https://api.github.com/repos/"+REPO+"/contents/durum.json?ref="+DAL,{headers:{"Accept":"application/vnd.github.raw"},cache:"no-store"})
+ .then(function(r){return r.json()}).then(function(j){
+  document.getElementById("d").textContent=j.durum;
+  document.getElementById("b").style.width=(j.yuzde||0)+"%";
+  document.getElementById("y").textContent=j.yuzde>0?("%"+f(j.yuzde)):"\u00a0";
+  document.getElementById("km").textContent=f(j.kalan_m)+" m";
+  document.getElementById("ks").textContent=j.kalan_sure||"—";
+  document.getElementById("r").textContent=j.rulo_m==null?"—":f(j.rulo_m)+" m";
+  document.getElementById("bg").textContent=f(j.bugun_m)+" m";
+  var dk=Math.round((Date.now()/1000-j.ts)/60),t=document.getElementById("t");
+  t.textContent=dk<1?"Az önce güncellendi":dk+" dk önce güncellendi";
+  t.className=dk>6?"eski":"";
+  if(dk>6)t.textContent+=" — bilgisayar kapalı ya da program çalışmıyor olabilir";
+ }).catch(function(){document.getElementById("d").textContent="Veri alınamadı"});
+}
+yukle();setInterval(yukle,75000);
+</script></body></html>
