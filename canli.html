@@ -2,42 +2,88 @@
 <title>DNZ Baskı Durumu</title>
 <style>
 body{margin:0;background:#16181c;color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif;text-align:center}
-.k{max-width:460px;margin:0 auto;padding:22px 16px}
-h1{font-size:15px;color:#9aa0a6;font-weight:600;margin:0 0 14px;letter-spacing:.5px}
-#d{font-size:30px;font-weight:700;margin:6px 0 14px}
+.k{max-width:480px;margin:0 auto;padding:20px 14px}
+h1{font-size:15px;color:#9aa0a6;font-weight:600;margin:0 0 12px;letter-spacing:.5px}
+h2{font-size:12px;color:#9aa0a6;font-weight:600;text-align:left;margin:22px 4px 8px;text-transform:uppercase;letter-spacing:.6px}
+#d{font-size:30px;font-weight:700;margin:6px 0 12px}
 .bar{height:16px;background:#2a2c31;border-radius:8px;overflow:hidden;margin:6px 0 4px}
 #b{height:100%;width:0;background:#3cb371;transition:width .6s}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .c{background:#22252b;border-radius:12px;padding:12px 6px}
-.c span{display:block;font-size:12px;color:#9aa0a6}.c b{font-size:22px}
+.c span{display:block;font-size:12px;color:#9aa0a6}.c b{font-size:21px}
+.j{background:#22252b;border-radius:12px;padding:9px 12px;margin-bottom:6px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.j.a{border:1px solid #3cb371}.j div{min-width:0}.j b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.j span{font-size:11px;color:#9aa0a6}.j em{font-style:normal;font-size:14px;white-space:nowrap;margin-left:8px}
+.h{display:flex;align-items:flex-end;justify-content:space-between;height:110px;background:#22252b;border-radius:12px;padding:10px 8px 6px}
+.h div{flex:1;margin:0 3px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.h i{display:block;width:100%;background:#4a90e2;border-radius:4px 4px 0 0;min-height:2px}
+.h em{font-style:normal;font-size:10px;color:#9aa0a6;margin-top:3px}.h u{text-decoration:none;font-size:10px;color:#fff}
 #t{margin-top:18px;font-size:12px;color:#9aa0a6}.eski{color:#e06060!important}
 </style></head><body><div class="k"><h1>DNZ TEKSTİL BASKI</h1>
 <div id="d">Yükleniyor…</div>
 <div class="bar"><div id="b"></div></div><div id="y">&nbsp;</div>
+<h2>Şu an</h2>
 <div class="g">
 <div class="c"><span>Kalan metre</span><b id="km">—</b></div>
 <div class="c"><span>Kalan süre</span><b id="ks">—</b></div>
+<div class="c"><span>Listedeki iş</span><b id="li">—</b></div>
 <div class="c"><span>Rulodaki film</span><b id="r">—</b></div>
-<div class="c"><span>Bugün basılan</span><b id="bg">—</b></div>
-</div><div id="t"></div></div>
+</div>
+<h2>Bugün</h2>
+<div class="g">
+<div class="c"><span>Basılan metre</span><b id="bg">—</b></div>
+<div class="c"><span>İş sayısı</span><b id="bi">—</b></div>
+<div class="c"><span>İlk baskı / son bitiş</span><b id="sa">—</b></div>
+<div class="c"><span>Ortalama hız</span><b id="hz">—</b></div>
+<div class="c"><span>Baskı süresi</span><b id="ms">—</b></div>
+<div class="c"><span>Aradaki boşluk</span><b id="bs">—</b></div>
+</div>
+<h2 id="h1" style="display:none">Listedeki işler</h2><div id="il"></div>
+<h2 id="h2" style="display:none">Bugün basılanlar</h2><div id="bl"></div>
+<h2>Son 7 gün (metre)</h2>
+<div class="h" id="hf"></div>
+<h2>Bu ay</h2>
+<div class="g">
+<div class="c"><span>Toplam metre</span><b id="am">—</b></div>
+<div class="c"><span>İş sayısı</span><b id="ai">—</b></div>
+<div class="c"><span>Son 7 gün</span><b id="hm">—</b></div>
+<div class="c"><span>Dolar kuru</span><b id="kr">—</b></div>
+</div>
+<div id="t"></div></div>
 <script>
 var REPO="emrullahdeniz54-spec/dnz-otomasyon",DAL="durum";
 function f(x){return x==null?"—":String(x).replace(".",",")}
+function s(i,v){document.getElementById(i).textContent=v}
+function sure(dk){if(dk==null)return"—";var h=Math.floor(dk/60);return(h?h+" sa ":"")+(dk%60)+" dk"}
+var ETAG="",SON=null;
+function E(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function yukle(){
- fetch("https://api.github.com/repos/"+REPO+"/contents/durum.json?ref="+DAL,{headers:{"Accept":"application/vnd.github.raw"},cache:"no-store"})
- .then(function(r){return r.json()}).then(function(j){
-  document.getElementById("d").textContent=j.durum;
+ var hd={"Accept":"application/vnd.github.raw"};if(ETAG)hd["If-None-Match"]=ETAG;
+ fetch("https://api.github.com/repos/"+REPO+"/contents/durum.json?ref="+DAL,{headers:hd,cache:"no-store"})
+ .then(function(r){if(r.status==304)return SON;ETAG=r.headers.get("ETag")||"";return r.json()}).then(function(j){SON=j;
+  s("d",j.durum);
   document.getElementById("b").style.width=(j.yuzde||0)+"%";
-  document.getElementById("y").textContent=j.yuzde>0?("%"+f(j.yuzde)):"\u00a0";
-  document.getElementById("km").textContent=f(j.kalan_m)+" m";
-  document.getElementById("ks").textContent=j.kalan_sure||"—";
-  document.getElementById("r").textContent=j.rulo_m==null?"—":f(j.rulo_m)+" m";
-  document.getElementById("bg").textContent=f(j.bugun_m)+" m";
-  var dk=Math.round((Date.now()/1000-j.ts)/60),t=document.getElementById("t");
-  t.textContent=dk<1?"Az önce güncellendi":dk+" dk önce güncellendi";
-  t.className=dk>6?"eski":"";
-  if(dk>6)t.textContent+=" — bilgisayar kapalı ya da program çalışmıyor olabilir";
- }).catch(function(){document.getElementById("d").textContent="Veri alınamadı"});
+  s("y",j.yuzde>0?("%"+f(j.yuzde)):"\u00a0");
+  s("km",f(j.kalan_m)+" m");s("ks",j.kalan_sure||"—");s("li",j.liste_is==null?"—":j.liste_is);
+  s("r",j.rulo_m==null?"—":f(j.rulo_m)+" m");
+  s("bg",f(j.bugun_m)+" m");s("bi",j.bugun_is==null?"—":j.bugun_is);
+  s("sa",j.ilk?(j.ilk+" / "+j.son):"—");s("hz",j.hiz?f(j.hiz)+" m/sa":"—");
+  s("ms",j.ilk?sure(j.mesgul_dk):"—");s("bs",j.ilk?sure(j.bosluk_dk):"—");
+  s("am",f(j.ay_m)+" m");s("ai",j.ay_is==null?"—":j.ay_is);s("hm",f(j.hafta_m)+" m");s("kr",j.kur==null?"—":f(j.kur)+" ₺");
+  var il=j.isler||[],bl=j.bugun_liste||[],x2,h2="";
+  for(i=0;i<il.length;i++){x2=il[i];h2+="<div class=\"j"+(x2.aktif?" a":"")+"\"><div><b>"+E(x2.ad)+"</b><span>"+E(x2.firma||"—")+" • "+f(x2.cm)+" cm × "+x2.kopya+"</span></div><em>"+f(x2.m)+" m</em></div>"}
+  document.getElementById("il").innerHTML=h2;document.getElementById("h1").style.display=il.length?"block":"none";
+  h2="";for(i=0;i<bl.length;i++){x2=bl[i];h2+="<div class=\"j\"><div><b>"+E(x2.ad)+"</b><span>"+x2.s+" • "+E(x2.firma||"—")+(x2.d!="Tamam"?" • "+E(x2.d):"")+"</span></div><em>"+f(x2.m)+" m</em></div>"}
+  document.getElementById("bl").innerHTML=h2;document.getElementById("h2").style.display=bl.length?"block":"none";
+  var hf=document.getElementById("hf"),mx=1,h="",i;
+  if(j.hafta){for(i=0;i<j.hafta.length;i++)mx=Math.max(mx,j.hafta[i].m);
+   for(i=0;i<j.hafta.length;i++){var x=j.hafta[i];h+="<div><u>"+(x.m?Math.round(x.m):"")+"</u><i style=\"height:"+Math.round(x.m/mx*70)+"px\"></i><em>"+x.t.split("-").reverse().join(".")+"</em></div>"}
+   hf.innerHTML=h}
+  var sn=Math.round(Date.now()/1000-j.ts),dk=Math.round(sn/60),t=document.getElementById("t");
+  t.textContent=sn<90?"Anlık (son güncelleme "+Math.max(sn,0)+" sn önce)":dk+" dk önce güncellendi";
+  t.className=dk>4?"eski":"";
+  if(dk>4)t.textContent+=" — bilgisayar kapalı ya da program çalışmıyor olabilir";
+ }).catch(function(){s("d","Veri alınamadı")});
 }
-yukle();setInterval(yukle,75000);
+yukle();setInterval(yukle,10000);
 </script></body></html>
