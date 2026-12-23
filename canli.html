@@ -55,12 +55,12 @@ var REPO="emrullahdeniz54-spec/dnz-otomasyon",DAL="durum";
 function f(x){return x==null?"—":String(x).replace(".",",")}
 function s(i,v){document.getElementById(i).textContent=v}
 function sure(dk){if(dk==null)return"—";var h=Math.floor(dk/60);return(h?h+" sa ":"")+(dk%60)+" dk"}
-var ETAG="",SON=null;
+var SON=null,SONZ=0;
 function E(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function yukle(){
- var hd={"Accept":"application/vnd.github.raw"};if(ETAG)hd["If-None-Match"]=ETAG;
- fetch("https://api.github.com/repos/"+REPO+"/contents/durum.json?ref="+DAL,{headers:hd,cache:"no-store"})
- .then(function(r){if(r.status==304)return SON;ETAG=r.headers.get("ETag")||"";return r.json()}).then(function(j){SON=j;
+ var c=new AbortController(),tm=setTimeout(function(){c.abort()},9000);
+ fetch("https://raw.githubusercontent.com/"+REPO+"/"+DAL+"/durum.json?t="+Date.now(),{cache:"no-store",signal:c.signal})
+ .then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){SON=j;SONZ=Date.now();
   s("d",j.durum);
   document.getElementById("b").style.width=(j.yuzde||0)+"%";
   s("y",j.yuzde>0?("%"+f(j.yuzde)):"\u00a0");
@@ -83,7 +83,9 @@ function yukle(){
   t.textContent=sn<90?"Anlık (son güncelleme "+Math.max(sn,0)+" sn önce)":dk+" dk önce güncellendi";
   t.className=dk>4?"eski":"";
   if(dk>4)t.textContent+=" — bilgisayar kapalı ya da program çalışmıyor olabilir";
- }).catch(function(){s("d","Veri alınamadı")});
+ }).catch(function(){clearTimeout(tm);var t=document.getElementById("t");t.textContent="Bağlantı yok, tekrar deneniyor…";t.className="eski"});
 }
-yukle();setInterval(yukle,10000);
+yukle();setInterval(yukle,8000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)yukle()});
+window.addEventListener("focus",yukle);window.addEventListener("online",yukle);
 </script></body></html>
